@@ -14,32 +14,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2025, variant: both, n: 1}
-          - {os: windows-2025, variant: both, n: 2}
-          - {os: windows-2025, variant: two, n: 1}
-          - {os: windows-2025, variant: two, n: 2}
-          - {os: windows-2025, variant: same, n: 1}
-          - {os: windows-2025, variant: same, n: 2}
-          - {os: windows-2025, variant: winget, n: 1}
-          - {os: windows-2025, variant: winget, n: 2}
-          - {os: windows-2022, variant: both, n: 1}
-          - {os: windows-2022, variant: both, n: 2}
-          - {os: windows-11-arm, variant: both, n: 1}
-          - {os: windows-11-arm, variant: both, n: 2}
-          - {os: windows-2025, variant: virtualenv, n: 1}
-          - {os: windows-2025, variant: virtualenv, n: 2}
-          - {os: windows-2025, variant: virtualenv, n: 3}
-          - {os: windows-2025, variant: virtualenv, n: 4}
-          - {os: windows-2025, variant: findpython, n: 1}
-          - {os: windows-2025, variant: findpython, n: 2}
-          - {os: windows-2025, variant: findpython, n: 3}
+          - {os: windows-2025, variant: four, n: 1}
+          - {os: windows-2025, variant: four, n: 2}
+          - {os: windows-2025, variant: four, n: 3}
+          - {os: windows-2025, variant: one, n: 1}
+          - {os: windows-2025, variant: quiet, n: 1}
+          - {os: windows-2025, variant: quiet, n: 2}
+          - {os: windows-2025, variant: four-noupdate, n: 1}
+          - {os: windows-2025, variant: four-noupdate, n: 2}
+          - {os: windows-2025, variant: four-noupdate, n: 3}
+          - {os: windows-2025, variant: four-noupdate-force, n: 1}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python -m pip install -q virtualenv findpython && python -m pip list
-      - run: python probe/${{ (matrix.variant == 'virtualenv' || matrix.variant == 'findpython') && 'six' || 'five' }}.py
+      - run: python probe/seven.py
         env:
           VARIANT: ${{ matrix.variant }}
           PYTHONIOENCODING: utf-8
