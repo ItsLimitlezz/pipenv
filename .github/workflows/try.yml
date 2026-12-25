@@ -1,0 +1,47 @@
+name: pipenv install on Windows, before and after
+on:
+  push:
+    branches: ["try/project-file"]
+jobs:
+  pet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: microsoft/python-environment-tools, path: pet }
+      - run: cargo build --release -p pet
+        working-directory: pet
+      - uses: actions/upload-artifact@v4
+        with: { name: pet, path: pet/target/release/pet.exe }
+  trial:
+    name: Python ${{ matrix.python }}
+    needs: pet
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: { python: ["3.11", "3.14", "3.15"] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: here }
+      - uses: actions/checkout@v4
+        with: { repository: pypa/pipenv, ref: main, path: old }
+      - uses: actions/checkout@v4
+        with: { ref: try/ci, path: new }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", allow-prereleases: true }
+      - uses: actions/download-artifact@v4
+        with: { name: pet, path: tool }
+      - name: pipenv install in four folders, then VS Code's finder
+        shell: bash
+        run: |
+          for b in old new; do
+            python -m venv v-$b
+            v-$b/Scripts/python -m pip install -q ./$b
+            v-$b/Scripts/python here/trial.py $b "$PWD/v-$b/Scripts/python.exe" "$PWD/tool/pet.exe" || true
+            echo
+          done
+      - name: The new unit test, against the old and the new code
+        shell: bash
+        run: |
+          v-new/Scripts/python -m pip install -q pytest
+          cp new/tests/unit/test_virtualenv_project_file.py old/tests/unit/
+          for b in old new; do echo "== $b"; (cd $b && PYTHONPATH=. ../v-new/Scripts/python -m pytest -q -o addopts= tests/unit/test_virtualenv_project_file.py 2>&1 | tail -n 4) || true; done
