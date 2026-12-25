@@ -1,0 +1,30 @@
+name: Store placeholders
+on: push
+permissions: {contents: read}
+jobs:
+  recipe:
+    name: ${{ matrix.os }} ${{ matrix.n }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2025]
+        n: [1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - name: What these files are
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WindowsApps\python*.exe" | Format-List Name, Length, LinkType, Target
+          python3.exe --version
+          "exit code $LASTEXITCODE"
+      - name: Start one of them in four loops at the same time
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          1..4 | ForEach-Object -Parallel {
+            foreach ($i in 1..500) {
+              & "$env:LOCALAPPDATA\Microsoft\WindowsApps\python3.exe" --version *> $null
+              if ($i % 25 -eq 0) { "$(Get-Date -Format HH:mm:ss) loop $_, round $i" }
+            }
+          }
